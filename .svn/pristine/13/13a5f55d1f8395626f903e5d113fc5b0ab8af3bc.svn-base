@@ -1,0 +1,5 @@
+package gamelogic.field;
+
+public enum GameFieldElementType {
+    CELL,BLOCK, FALL_THROUGH
+}

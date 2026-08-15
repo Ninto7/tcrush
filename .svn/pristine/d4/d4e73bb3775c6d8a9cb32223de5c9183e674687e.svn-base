@@ -1,0 +1,71 @@
+package jpp.tcrush.parse;
+
+import jpp.tcrush.gamelogic.Shape;
+import jpp.tcrush.gamelogic.utils.Coordinate2D;
+
+import java.util.ArrayList;
+import java.util.InputMismatchException;
+import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+public class ParserUtils {
+
+
+    public static Coordinate2D parseStringToCoordinate(String s){
+        Pattern p = Pattern.compile("^\\((\\d+),(\\d+)\\)");
+        Matcher m = p.matcher(s.trim());
+        if(m.matches()){
+            return new Coordinate2D(Integer.parseInt(m.group(1)), Integer.parseInt(m.group(2)));
+        }else throw new InputMismatchException();
+    }
+    public static Shape parseStringToShape(String s){
+        Pattern name = Pattern.compile("^(\\d+):(point|sRow|sColumn|row|column|upT|downT|rightT|leftT)");
+        Pattern zahl = Pattern.compile("^(\\d+):((\\(\\d+,\\d+\\);)+)$");
+        Matcher mname = name.matcher(s.trim());
+        Matcher mzahl = zahl.matcher(s.trim());
+        if(mname.matches()){
+            switch (mname.group(2)){
+                case "point" -> {
+                    return Shape.getPointShape(Integer.parseInt(mname.group(1)));
+                }
+                case "sRow" -> {
+                    return Shape.getsRowShape(Integer.parseInt(mname.group(1)));
+                }
+                case "sColumn" -> {
+                    return Shape.getsColumnShape(Integer.parseInt(mname.group(1)));
+                }
+                case "row" -> {
+                    return Shape.getRowShape(Integer.parseInt(mname.group(1)));
+                }
+                case "column" -> {
+                    return Shape.getColumnShape(Integer.parseInt(mname.group(1)));
+                }
+                case "upT" -> {
+                    return Shape.getUpTShape(Integer.parseInt(mname.group(1)));
+                }
+                case "downT" -> {
+                    return Shape.getDownTShape(Integer.parseInt(mname.group(1)));
+                }
+                case "rightT" -> {
+                    return Shape.getRightTShape(Integer.parseInt(mname.group(1)));
+                }
+                case "leftT" -> {
+                    return Shape.getLeftTShape(Integer.parseInt(mname.group(1)));
+                }
+                case null, default -> throw new InputMismatchException();
+            }
+        } else if (mzahl.matches()) {
+            String part = mzahl.group(2);
+            Pattern p = Pattern.compile("\\((\\d+),(\\d+)\\);");
+            Matcher m = p.matcher(part.trim());
+            List<Coordinate2D> l = new ArrayList<>();
+            while (m.find()){
+                l.add(new Coordinate2D(Integer.parseInt(m.group(1)), Integer.parseInt(m.group(2))));
+            }
+            return new Shape(l,Integer.parseInt(mzahl.group(1)));
+
+        } else throw new InputMismatchException();
+    }
+
+}
